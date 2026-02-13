@@ -1,0 +1,287 @@
+{
+  "name": "AI Chatbot with Conversation Monitoring using Trilox",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## \u2615 AI Chatbot with Conversation Monitoring\n\nMonitor every message your AI chatbot sends and receives \u2014 in a real inbox, not execution logs.\n\nThis template shows how to connect any n8n AI chatbot to **Trilox**, so every conversation is logged and visible in a clean dashboard. No more clicking through executions one by one.\n\n### How it works\n1. A customer sends a message via the n8n Chat widget\n2. The message is recorded to **Trilox** as a visitor message\n3. The AI Agent generates a response\n4. The AI response is recorded to **Trilox** as a bot message\n5. The response is sent back to the customer\n6. You can see the full conversation in the **Trilox inbox** \u2014 grouped by customer, in real time\n\n### \u26a0\ufe0f How to set up\n- [ ] Install the **Trilox community node** before importing this template (`n8n-nodes-trilox`)\n- [ ] Create a free account at [trilox.io](https://trilox.io)\n- [ ] Create a Project and an App (inbox) in Trilox\n- [ ] Generate a Project API Key (Project \u2192 API Keys \u2192 Generate New Key)\n- [ ] In n8n, set up Trilox credentials using your API key\n- [ ] In both \"Record a message\" nodes, select your App (inbox) from the dropdown\n- [ ] Connect your preferred LLM (OpenAI, OpenRouter, Anthropic, etc.)\n\n### Requirements\n- Trilox account ([trilox.io](https://trilox.io))\n- Any LLM provider (OpenAI, OpenRouter, Anthropic, etc.)\n\n### How to customize\n- Replace the n8n Chat trigger with **WhatsApp**, **Telegram**, or **Messenger** triggers\n- Change the AI Agent system prompt to match your business\n- Add tools to the AI Agent (knowledge base, calendar, product catalog)\n- Connect multiple channels to the same Trilox inbox for an omnichannel view\n\n**Need help?** Join our Discord: [discord.gg/g9e6YTqmUs](https://discord.gg/g9e6YTqmUs)",
+        "height": 976,
+        "width": 656
+      },
+      "id": "fa9b655f-a1a6-46fe-93df-312d17fce327",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -944,
+        -320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 1\ufe0f\u20e3 Record Visitor Message\nLog the incoming customer message to Trilox.\nThis creates a conversation (or adds to an existing one) using the session ID.\n\n**Sender Type:** Visitor\n**Chat ID:** Uses `sessionId` to group messages into conversations",
+        "height": 256,
+        "width": 320,
+        "color": 7
+      },
+      "id": "1ee5f52e-d2d2-43a4-a022-2d547da77da2",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -160,
+        -80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 2\ufe0f\u20e3 AI Agent Responds\nThe AI generates a response based on the system prompt and conversation memory.\n\nReplace the model and prompt with your own business context.",
+        "height": 208,
+        "width": 320,
+        "color": 7
+      },
+      "id": "c7d6b3b7-c3c2-49a1-9479-56cdfdca2538",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        256,
+        -80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 3\ufe0f\u20e3 Record Bot Response\nLog the AI response to Trilox so you can see exactly what the bot told the customer.\n\n**Sender Type:** Bot (default)\n**Chat ID:** Same session ID \u2014 keeps it in the same conversation",
+        "height": 256,
+        "width": 320,
+        "color": 7
+      },
+      "id": "4c828335-3abf-4251-8cce-6a063ef59b74",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        656,
+        -80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 4\ufe0f\u20e3 Reply to Customer\nSend the bot response back to the customer via the chat widget.\n\nWhen using WhatsApp/Telegram instead, replace this with the appropriate reply node.",
+        "height": 208,
+        "width": 320,
+        "color": 7
+      },
+      "id": "460a039e-30db-44a6-a09f-247d897f0202",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1024,
+        -80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        208
+      ],
+      "id": "1a488fd8-8155-424a-ba85-75391524fced",
+      "name": "When chat message received",
+      "webhookId": "41ef08d9-4eec-4efe-8ae9-86399b49b5b0"
+    },
+    {
+      "parameters": {
+        "appId": "",
+        "chatId": "={{ $json.sessionId }}",
+        "senderType": "visitor",
+        "message": "={{ $json.chatInput }}"
+      },
+      "type": "n8n-nodes-trilox.trilox",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        208
+      ],
+      "id": "4a4db7c5-77e6-4c36-9dc5-206349e91650",
+      "name": "Record visitor message",
+      "credentials": {
+        "triloxApi": {
+          "id": "",
+          "name": "Trilox account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a friendly AI assistant. Your job is to answer customer questions in a warm, helpful way.\n\nKeep responses short and conversational (2-3 sentences).\n\n**Replace this prompt with your own business context, FAQ, pricing, and personality.**"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        208
+      ],
+      "id": "893c0cad-7f6c-4c23-b8c8-25a70e7b8bb0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        272,
+        416
+      ],
+      "id": "9c98a0d8-8c92-4a73-8a48-5cef58d092a8",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').item.json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        416
+      ],
+      "id": "6601973f-9bce-4d99-84d7-b6e1450b9e32",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "appId": "",
+        "chatId": "={{ $('When chat message received').item.json.sessionId }}",
+        "message": "={{ $json.output }}"
+      },
+      "type": "n8n-nodes-trilox.trilox",
+      "typeVersion": 1,
+      "position": [
+        784,
+        208
+      ],
+      "id": "10413088-9d57-472a-b1c3-3c56d919a6b4",
+      "name": "Record bot response",
+      "credentials": {
+        "triloxApi": {
+          "id": "",
+          "name": "Trilox account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f37924e5-e028-4986-b3cb-3672b50cd2bf",
+              "name": "output",
+              "value": "={{ $('AI Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        208
+      ],
+      "id": "220d7127-9e5c-4007-97b2-a78ec836968b",
+      "name": "Send reply"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record visitor message": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Record visitor message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Record bot response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record bot response": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {},
+  "tags": []
+}
