@@ -2,6 +2,12 @@
 
 Ready-made n8n workflow templates for [Trilox](https://trilox.io) — the n8n chatbot inbox with human takeover.
 
+## Video Guide
+
+[![Watch the full tutorial](https://img.youtube.com/vi/O-5dWAGCQ4E/maxresdefault.jpg)](https://youtu.be/O-5dWAGCQ4E)
+
+Full setup tutorial (47 min) — covers installation, setup, and live testing.
+
 ## Templates
 
 | Template | Difficulty | Description |
